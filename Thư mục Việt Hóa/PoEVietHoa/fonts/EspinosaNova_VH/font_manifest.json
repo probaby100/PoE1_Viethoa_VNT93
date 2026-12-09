@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "EspinosaNova_VH",
+  "displayName": "Espinosa Nova (Việt hóa)",
+  "description": "Font gốc Pillars of Eternity được Việt hóa đầy đủ 134 dấu, giữ nguyên chữ số thẳng hàng, ghép chữ và chữ hoa đầu đoạn chạm khắc 2 màu.",
+  "license": "Game-derived patch (original Espinosa Nova from Pillars of Eternity)",
+  "bundle": "fonts.bundle",
+  "scale": 1.0,
+  "bypassLnums": false,
+  "bypassLigatures": false,
+  "capitularStripOverlay": false,
+  "capitularAsciiFrameFallback": false,
+  "capitularNativeTwoTone": true,
+  "files": {
+    "regular": "Regular.ttf",
+    "bold": "Bold.ttf",
+    "italic": "Italic.ttf",
+    "boldItalic": "BoldItalic.ttf",
+    "titling": "Titling.ttf",
+    "capitular": "CapitularIV.ttf"
+  }
+}

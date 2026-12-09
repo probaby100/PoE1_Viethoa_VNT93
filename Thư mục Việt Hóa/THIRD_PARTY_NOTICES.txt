@@ -1,0 +1,57 @@
+================================================================================
+THÔNG TIN GIẤY PHÉP MÃ NGUỒN MỞ & BẢN QUYỀN BÊN THỨ BA (OPEN-SOURCE LICENSES)
+================================================================================
+
+Gói Việt hóa Pillars of Eternity (PoEVietHoa — RAM Mod cho Unity 2019.4 Mono):
+- Dịch bởi AI — Hiệu chỉnh bởi VNT93.
+- Bản dịch hoàn toàn miễn phí (100% Free Localization). Nếu bạn phải trả tiền
+  cho bản dịch này, bạn đã bị lừa.
+- 100% Offline, không kết nối mạng, không chứa tệp .exe, không chỉnh sửa bất kỳ
+  tệp gốc nào của game. Mã nguồn C# mở hoàn toàn kèm theo trong thư mục
+  Tai_Lieu_Tra_Cuu\Ma_Nguon_CSharp\.
+
+--------------------------------------------------------------------------------
+1. PoEVietHoa (PoEVietHoa.dll) — MIT License
+--------------------------------------------------------------------------------
+Copyright (c) 2026 PoEVietHoa Contributors (AI & VNT93)
+Xem toàn văn giấy phép MIT tại tệp LICENSE đi kèm.
+
+--------------------------------------------------------------------------------
+2. UnityDoorstop (winhttp.dll) — CC0 1.0 Universal / MIT
+   Nguồn gốc: https://github.com/NeighTools/UnityDoorstop
+--------------------------------------------------------------------------------
+UnityDoorstop v4.5.0 (x64) — .NET code preloader cho Unity Mono/IL2CPP.
+Phân phối nguyên bản không chỉnh sửa từ dự án mã nguồn mở NeighTools/UnityDoorstop.
+
+--------------------------------------------------------------------------------
+3. Lib.Harmony (PoEVietHoa\0Harmony.dll) — MIT License
+   Nguồn gốc: https://github.com/pardeike/Harmony
+--------------------------------------------------------------------------------
+Copyright (c) 2017 Andreas Pardeike
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+--------------------------------------------------------------------------------
+4. Phông chữ đi kèm (Bundled Fonts)
+--------------------------------------------------------------------------------
+- Be Vietnam Pro (PoEVietHoa\fonts\BeVietnamPro\) — SIL Open Font License 1.1
+  Copyright (c) Be Vietnam Pro Project Authors (https://github.com/bettergui/BeVietnamPro)
+  Xem chi tiết tại tệp PoEVietHoa\fonts\BeVietnamPro\OFL.txt.
+- Espinosa Nova (Việt hóa — PoEVietHoa\fonts\EspinosaNova_VH\) — Dẫn xuất phục vụ
+  hiển thị tiếng Việt phi thương mại cho bản Việt hóa miễn phí của Pillars of Eternity.

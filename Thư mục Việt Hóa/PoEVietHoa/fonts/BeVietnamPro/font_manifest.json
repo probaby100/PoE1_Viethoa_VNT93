@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "BeVietnamPro",
+  "displayName": "Be Vietnam Pro",
+  "description": "Font sans-serif hiện đại thiết kế riêng cho tiếng Việt, sắc nét và dễ đọc ở mọi độ phân giải.",
+  "license": "SIL Open Font License 1.1 (see OFL.txt)",
+  "bundle": "fonts.bundle",
+  "scale": 0.87,
+  "bypassLnums": true,
+  "bypassLigatures": true,
+  "capitularStripOverlay": true,
+  "capitularAsciiFrameFallback": false,
+  "capitularNativeTwoTone": false,
+  "files": {
+    "regular": "Regular.ttf",
+    "bold": "Bold.ttf",
+    "italic": "Italic.ttf",
+    "boldItalic": "BoldItalic.ttf",
+    "titling": "Titling.ttf",
+    "capitular": "CapitularIV.ttf"
+  }
+}
