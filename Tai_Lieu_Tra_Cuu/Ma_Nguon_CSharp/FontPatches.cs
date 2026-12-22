@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Reflection;
 using System.Text;
 using HarmonyLib;
 using UnityEngine;
@@ -180,6 +181,11 @@ namespace PoEVietHoa
         public string Description;
         public string License;
         public float RecommendedScale;
+        public float CapitularScale;
+        public float CapitularOffsetDelta;
+        public float CapitularBannerOffsetDelta;
+        public float CapitularIndentRatio;
+        public float VerticalSpacingRatio;
         public bool BypassLnums;
         public bool BypassLigatures;
         public bool CapitularStripOverlay;
@@ -248,6 +254,7 @@ namespace PoEVietHoa
         public Font DynamicFont;
         public FontStyle DynamicFontStyle;
         public int DynamicFontSize;
+        public int VerticalSpacing;
         public Material Material;
         public string OrigFontName;
     }
@@ -273,6 +280,10 @@ namespace PoEVietHoa
             new Dictionary<long, Material>();
         private static readonly Dictionary<int, List<Material>> s_MaterialsByFontId =
             new Dictionary<int, List<Material>>();
+        private static readonly HashSet<int> s_CapitularUIFontIds = new HashSet<int>();
+        private static readonly FieldInfo s_UIFontDynamicOffsetField =
+            typeof(UIFont).GetField("mDynamicFontOffset", BindingFlags.NonPublic | BindingFlags.Instance);
+        private static bool s_InLoadingBannerFill;
 
         private static bool s_TextureRebuiltHooked;
         private static bool s_InTextureRebuilt;
@@ -341,9 +352,10 @@ namespace PoEVietHoa
             {
                 FontPackInfo p = s_Packs[i];
                 ModLogger.Info(string.Format(
-                    "  Pack [{0}] '{1}' (manifest={2}, bundle={3}, scale={4:0.00}, bypassLnum={5}, bypassLig={6}, capNative={7}, capFold={8}, capStrip={9})",
+                    "  Pack [{0}] '{1}' (manifest={2}, bundle={3}, scale={4:0.00}, capScale={5:0.00}, capOff={6:0.000}/{7:0.000}, capInd={8:0.00}, vSpY={9:0.00}, bypassLnum={10}, bypassLig={11}, capNative={12}, capStrip={13})",
                     p.Id, p.DisplayName, p.HasManifest, !string.IsNullOrEmpty(p.BundlePath), p.RecommendedScale,
-                    p.BypassLnums, p.BypassLigatures, p.CapitularNativeTwoTone, p.CapitularAsciiFrameFallback, p.CapitularStripOverlay
+                    p.CapitularScale, p.CapitularOffsetDelta, p.CapitularBannerOffsetDelta, p.CapitularIndentRatio, p.VerticalSpacingRatio,
+                    p.BypassLnums, p.BypassLigatures, p.CapitularNativeTwoTone, p.CapitularStripOverlay
                 ));
             }
         }
@@ -364,11 +376,35 @@ namespace PoEVietHoa
             pack.Description = "Phông chữ tùy chỉnh (" + folderName + ")";
             pack.License = "";
             pack.RecommendedScale = ConfigManager.DefaultScaleCustom;
+            pack.CapitularScale = 0.85f;
+            pack.CapitularOffsetDelta = 0.410f;
+            pack.CapitularBannerOffsetDelta = 0.250f;
+            pack.CapitularIndentRatio = 0.70f;
+            pack.VerticalSpacingRatio = 0.24f;
             pack.BypassLnums = true;
             pack.BypassLigatures = true;
             pack.CapitularStripOverlay = true;
             pack.CapitularAsciiFrameFallback = false;
             pack.CapitularNativeTwoTone = false;
+
+            if (string.Equals(folderName, "EspinosaNova_VH", StringComparison.OrdinalIgnoreCase))
+            {
+                pack.RecommendedScale = ConfigManager.DefaultScaleEspinosa;
+                pack.CapitularScale = 0.96f;
+                pack.CapitularOffsetDelta = 0.060f;
+                pack.CapitularBannerOffsetDelta = 0.0f;
+                pack.CapitularIndentRatio = 0.62f;
+                pack.VerticalSpacingRatio = 0.0f;
+            }
+            else if (string.Equals(folderName, "BeVietnamPro", StringComparison.OrdinalIgnoreCase))
+            {
+                pack.RecommendedScale = ConfigManager.DefaultScaleBeVietnamPro;
+                pack.CapitularScale = 0.84f;
+                pack.CapitularOffsetDelta = 0.435f;
+                pack.CapitularBannerOffsetDelta = 0.255f;
+                pack.CapitularIndentRatio = 0.72f;
+                pack.VerticalSpacingRatio = 0.28f;
+            }
 
             string manifestPath = Path.Combine(dir, "font_manifest.json");
             if (File.Exists(manifestPath))
@@ -393,6 +429,35 @@ namespace PoEVietHoa
                         if (!string.IsNullOrEmpty(jLic)) pack.License = jLic;
                         if (!string.IsNullOrEmpty(jBundle)) pack.BundlePath = ResolveOptionalFile(dir, jBundle);
                         if (jScale > 0.4f && jScale < 2.0f) pack.RecommendedScale = jScale;
+
+                        // Re-apply known built-in defaults if manifest id matches a built-in pack
+                        if (string.Equals(pack.Id, "EspinosaNova_VH", StringComparison.OrdinalIgnoreCase))
+                        {
+                            pack.CapitularScale = 0.96f;
+                            pack.CapitularOffsetDelta = 0.060f;
+                            pack.CapitularBannerOffsetDelta = 0.0f;
+                            pack.CapitularIndentRatio = 0.62f;
+                            pack.VerticalSpacingRatio = 0.0f;
+                        }
+                        else if (string.Equals(pack.Id, "BeVietnamPro", StringComparison.OrdinalIgnoreCase))
+                        {
+                            pack.CapitularScale = 0.84f;
+                            pack.CapitularOffsetDelta = 0.435f;
+                            pack.CapitularBannerOffsetDelta = 0.255f;
+                            pack.CapitularIndentRatio = 0.72f;
+                            pack.VerticalSpacingRatio = 0.28f;
+                        }
+
+                        float jCapScale = SimpleManifestJson.GetFloat(root, "capitularScale", pack.CapitularScale);
+                        float jCapOff = SimpleManifestJson.GetFloat(root, "capitularOffsetDelta", pack.CapitularOffsetDelta);
+                        float jCapBannerOff = SimpleManifestJson.GetFloat(root, "capitularBannerOffsetDelta", pack.CapitularBannerOffsetDelta);
+                        float jCapInd = SimpleManifestJson.GetFloat(root, "capitularIndentRatio", pack.CapitularIndentRatio);
+                        float jVSpace = SimpleManifestJson.GetFloat(root, "verticalSpacingRatio", pack.VerticalSpacingRatio);
+                        if (jCapScale > 0.4f && jCapScale < 2.0f) pack.CapitularScale = jCapScale;
+                        if (jCapOff >= -0.5f && jCapOff < 1.5f) pack.CapitularOffsetDelta = jCapOff;
+                        if (jCapBannerOff >= -0.5f && jCapBannerOff < 1.5f) pack.CapitularBannerOffsetDelta = jCapBannerOff;
+                        if (jCapInd >= 0.3f && jCapInd < 1.5f) pack.CapitularIndentRatio = jCapInd;
+                        if (jVSpace >= 0.0f && jVSpace <= 1.0f) pack.VerticalSpacingRatio = jVSpace;
 
                         pack.BypassLnums = SimpleManifestJson.GetBool(root, "bypassLnums", true);
                         pack.BypassLigatures = SimpleManifestJson.GetBool(root, "bypassLigatures", true);
@@ -628,6 +693,7 @@ namespace PoEVietHoa
             }
             s_FaceMaterialCache.Clear();
             s_MaterialsByFontId.Clear();
+            s_CapitularUIFontIds.Clear();
             s_OverlayFontResolved = false;
             s_CachedOverlayFont = null;
             s_CachedOverlayBoldFont = null;
@@ -1131,6 +1197,7 @@ namespace PoEVietHoa
             orig.DynamicFont = uiFont.dynamicFont;
             orig.DynamicFontStyle = uiFont.dynamicFontStyle;
             orig.DynamicFontSize = uiFont.dynamicFontSize;
+            orig.VerticalSpacing = uiFont.verticalSpacing;
             orig.Material = uiFont.material;
             orig.OrigFontName = orig.DynamicFont != null ? orig.DynamicFont.name : (uiFont.name ?? string.Empty);
             s_OriginalUIFonts[id] = orig;
@@ -1322,6 +1389,7 @@ namespace PoEVietHoa
                     {
                         uiFont.dynamicFontSize = orig.DynamicFontSize;
                     }
+                    uiFont.verticalSpacing = orig.VerticalSpacing;
                     if (orig.Material != null)
                     {
                         uiFont.material = orig.Material;
@@ -1437,8 +1505,21 @@ namespace PoEVietHoa
                 }
                 if (!isManagerBase && orig.DynamicFontSize > 0)
                 {
-                    uiFont.dynamicFontSize = Mathf.Max(8, Mathf.RoundToInt(orig.DynamicFontSize * scale));
+                    float slotScale = scale;
+                    if (slot == FontFaceSlot.Capitular && active.CapitularScale > 0.1f)
+                    {
+                        float userRatio = (active.RecommendedScale > 0.01f) ? (scale / active.RecommendedScale) : 1.0f;
+                        slotScale = active.CapitularScale * userRatio;
+                    }
+                    uiFont.dynamicFontSize = Mathf.Max(8, Mathf.RoundToInt(orig.DynamicFontSize * slotScale));
+                    int targetSpY = orig.VerticalSpacing + ComputeExtraVerticalSpacing(active, slot, uiFont.dynamicFontSize);
+                    if (uiFont.verticalSpacing != targetSpY)
+                    {
+                        uiFont.verticalSpacing = targetSpY;
+                    }
                 }
+
+                RegisterUIFontSlot(uiFont, slot);
 
                 touchedUnityFonts.Add(targetFace);
             }
@@ -1489,6 +1570,182 @@ namespace PoEVietHoa
             }
         }
 
+        internal static void RegisterUIFontSlot(UIFont uiFont, FontFaceSlot slot)
+        {
+            if (uiFont == null)
+            {
+                return;
+            }
+            int id = uiFont.GetInstanceID();
+            if (slot == FontFaceSlot.Capitular)
+            {
+                s_CapitularUIFontIds.Add(id);
+            }
+            else
+            {
+                s_CapitularUIFontIds.Remove(id);
+            }
+        }
+
+        internal static bool IsCapitularUIFont(UIFont uiFont)
+        {
+            if (uiFont == null)
+            {
+                return false;
+            }
+            while (uiFont.replacement != null)
+            {
+                uiFont = uiFont.replacement;
+            }
+            return s_CapitularUIFontIds.Contains(uiFont.GetInstanceID());
+        }
+
+        internal static bool IsLoadingScreenBannerLabel(UILabel lbl)
+        {
+            if (lbl == null)
+            {
+                return false;
+            }
+            if (lbl.GetComponentInParent<UILoadingScreen>() != null)
+            {
+                return true;
+            }
+            UICapitularLabel cap = lbl.GetComponentInParent<UICapitularLabel>();
+            if (cap != null && cap.TextLabel != null)
+            {
+                UIWidget.Pivot p = cap.TextLabel.pivot;
+                if (p == UIWidget.Pivot.BottomLeft || p == UIWidget.Pivot.Bottom || p == UIWidget.Pivot.BottomRight)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        internal static void BeginLoadingBannerFill(UILabel lbl, out OnFillBannerState state)
+        {
+            state = new OnFillBannerState();
+            if (lbl == null || s_UIFontDynamicOffsetField == null)
+            {
+                return;
+            }
+            UIFont uiFont = lbl.font;
+            if (uiFont == null)
+            {
+                return;
+            }
+            while (uiFont.replacement != null)
+            {
+                uiFont = uiFont.replacement;
+            }
+            if (!s_CapitularUIFontIds.Contains(uiFont.GetInstanceID()))
+            {
+                return;
+            }
+            if (!IsLoadingScreenBannerLabel(lbl))
+            {
+                return;
+            }
+            FontPackInfo active = GetActivePack();
+            if (active == null || !active.HasValidRegular)
+            {
+                return;
+            }
+            int sz = uiFont.dynamicFontSize;
+            if (sz <= 0)
+            {
+                return;
+            }
+
+            float diff = (active.CapitularBannerOffsetDelta - active.CapitularOffsetDelta) * (float)sz;
+            s_InLoadingBannerFill = true;
+            state.Active = true;
+            state.Font = uiFont;
+            state.RestoreDelta = -diff;
+            if (Mathf.Abs(diff) > 0.0001f)
+            {
+                try
+                {
+                    float cur = (float)s_UIFontDynamicOffsetField.GetValue(uiFont);
+                    s_UIFontDynamicOffsetField.SetValue(uiFont, cur + diff);
+                }
+                catch
+                {
+                }
+            }
+        }
+
+        internal static void EndLoadingBannerFill(OnFillBannerState state)
+        {
+            if (!state.Active)
+            {
+                return;
+            }
+            s_InLoadingBannerFill = false;
+            if (state.Font != null && s_UIFontDynamicOffsetField != null && Mathf.Abs(state.RestoreDelta) > 0.0001f)
+            {
+                try
+                {
+                    float cur = (float)s_UIFontDynamicOffsetField.GetValue(state.Font);
+                    s_UIFontDynamicOffsetField.SetValue(state.Font, cur + state.RestoreDelta);
+                }
+                catch
+                {
+                }
+            }
+        }
+
+        internal static void ApplyCapitularFontOffset(UIFont uiFont)
+        {
+            if (uiFont == null || s_UIFontDynamicOffsetField == null)
+            {
+                return;
+            }
+            if (uiFont.replacement != null || uiFont.dynamicFont == null)
+            {
+                return;
+            }
+            if (!s_CapitularUIFontIds.Contains(uiFont.GetInstanceID()))
+            {
+                return;
+            }
+            FontPackInfo active = GetActivePack();
+            if (active == null || !active.HasValidRegular)
+            {
+                return;
+            }
+            int sz = uiFont.dynamicFontSize;
+            if (sz <= 0)
+            {
+                return;
+            }
+
+            // Use body drop-cap offset for ALL book pages / scripted interactions / descriptions regardless
+            // of font size (95 or 150), and switch to banner offset ONLY while filling UILoadingScreen labels.
+            float deltaRatio = s_InLoadingBannerFill ? active.CapitularBannerOffsetDelta : active.CapitularOffsetDelta;
+            if (Mathf.Abs(deltaRatio) <= 0.0001f)
+            {
+                return;
+            }
+            try
+            {
+                float curOffset = (float)s_UIFontDynamicOffsetField.GetValue(uiFont);
+                s_UIFontDynamicOffsetField.SetValue(uiFont, curOffset + deltaRatio * (float)sz);
+            }
+            catch
+            {
+            }
+        }
+
+        internal static int ComputeExtraVerticalSpacing(FontPackInfo pack, FontFaceSlot slot, int fontSize)
+        {
+            if (pack == null || slot == FontFaceSlot.Capitular || fontSize <= 0 || pack.VerticalSpacingRatio <= 0.001f)
+            {
+                return 0;
+            }
+            return Mathf.Max(1, Mathf.RoundToInt(fontSize * pack.VerticalSpacingRatio));
+        }
+
         public static void RefreshAllCapitularLabels()
         {
             try
@@ -1503,12 +1760,55 @@ namespace PoEVietHoa
                     if (labels[i] != null)
                     {
                         ApplyCapitularRule(labels[i]);
+                        ApplyCapitularIndent(labels[i]);
                     }
                 }
             }
             catch (Exception ex)
             {
                 ModLogger.Warn("RefreshAllCapitularLabels warning: " + ex.Message);
+            }
+        }
+
+        internal static void ApplyCapitularIndent(UICapitularLabel instance)
+        {
+            // IMPORTANT: NEVER mutate CapitalLabel.transform.localPosition or localScale here!
+            // Mutating CapitalLabel.localPosition.y shrinks UIDraggablePanel's bounds.max.y and causes
+            // ResetPosition() to yank Line 1 above the top clip divider. Vertical drop-cap alignment is
+            // handled cleanly via UIFont.mDynamicFontOffset inside UIFont.Request() Postfix instead.
+            if (instance == null || !instance.IlluminationEnabled || instance.TextLabel == null)
+            {
+                return;
+            }
+
+            UILabel capLbl = instance.CapitalLabel != null ? instance.CapitalLabel : instance.LowerLabel;
+            if (capLbl == null)
+            {
+                return;
+            }
+
+            string capText = capLbl.text;
+            if (string.IsNullOrEmpty(capText) || capText[0] == '\u0002')
+            {
+                return;
+            }
+
+            FontPackInfo active = GetActivePack();
+            if (active == null || !active.HasValidRegular || active.CapitularIndentRatio <= 0.55f)
+            {
+                return;
+            }
+
+            float capScaleY = capLbl.transform.localScale.y;
+            if (capScaleY <= 1f)
+            {
+                return;
+            }
+
+            int desiredIndentFirst = Mathf.Max(instance.TextLabel.indentFirst, Mathf.FloorToInt(capScaleY * active.CapitularIndentRatio));
+            if (instance.TextLabel.indentFirst != desiredIndentFirst)
+            {
+                instance.TextLabel.indentFirst = desiredIndentFirst;
             }
         }
 
@@ -1620,6 +1920,13 @@ namespace PoEVietHoa
         public FontStyle OrigStyle;
     }
 
+    internal struct OnFillBannerState
+    {
+        public bool Active;
+        public UIFont Font;
+        public float RestoreDelta;
+    }
+
     public static class FontPatches
     {
         [HarmonyPatch(typeof(UIDynamicFontManager), "Awake", new Type[0])]
@@ -1696,6 +2003,11 @@ namespace PoEVietHoa
                 }
 
                 float scale = FontManager.GetActiveScale();
+                if (font == UIDynamicFontManager.FontClass.ESP_CAPITULARIV && active.CapitularScale > 0.1f)
+                {
+                    float userRatio = (active.RecommendedScale > 0.01f) ? (scale / active.RecommendedScale) : 1.0f;
+                    scale = active.CapitularScale * userRatio;
+                }
                 if (size > 0 && Math.Abs(scale - 1.0f) > 0.001f)
                 {
                     size = Mathf.Max(8, Mathf.RoundToInt(size * scale));
@@ -1769,6 +2081,78 @@ namespace PoEVietHoa
                 {
                     __result.material = faceMat;
                 }
+
+                int baseSpY = (origResult != null) ? origResult.VerticalSpacing : 0;
+                int targetSpY = baseSpY + FontManager.ComputeExtraVerticalSpacing(active, slot, __result.dynamicFontSize);
+                if (__result.verticalSpacing != targetSpY)
+                {
+                    __result.verticalSpacing = targetSpY;
+                }
+
+                FontManager.RegisterUIFontSlot(__result, slot);
+            }
+        }
+
+        [HarmonyPatch(typeof(UIFont), "Request", new Type[] { typeof(string) })]
+        private static class Patch_UIFont_Request
+        {
+            private static void Postfix(UIFont __instance, string text)
+            {
+                if (string.IsNullOrEmpty(text))
+                {
+                    return;
+                }
+                FontManager.ApplyCapitularFontOffset(__instance);
+            }
+        }
+
+        [HarmonyPatch(typeof(UILabel), "OnFill", new Type[]
+        {
+            typeof(BetterList<Vector3>),
+            typeof(BetterList<Vector2>),
+            typeof(BetterList<Color32>)
+        })]
+        private static class Patch_UILabel_OnFill
+        {
+            private static void Prefix(UILabel __instance, out OnFillBannerState __state)
+            {
+                FontManager.BeginLoadingBannerFill(__instance, out __state);
+            }
+
+            private static void Postfix(OnFillBannerState __state)
+            {
+                FontManager.EndLoadingBannerFill(__state);
+            }
+        }
+
+        [HarmonyPatch(typeof(UIFont), "CalculatePrintedSize", new Type[]
+        {
+            typeof(string),
+            typeof(bool),
+            typeof(UIFont.SymbolStyle)
+        })]
+        private static class Patch_UIFont_CalculatePrintedSize
+        {
+            private static void Postfix(UIFont __instance, ref Vector2 __result)
+            {
+                if (__instance == null || __result.y <= 1.001f)
+                {
+                    return;
+                }
+                int spY = __instance.verticalSpacing;
+                if (spY <= 0)
+                {
+                    return;
+                }
+                int sz = __instance.size;
+                if (sz <= 0)
+                {
+                    return;
+                }
+                // Strip the trailing line-gap NGUI appends after the final line so single-line
+                // centered buttons and mShrinkToFit headers keep exact vanilla vertical bounds.
+                float trailing = (float)spY / (float)sz;
+                __result.y = Mathf.Max(1.0f, __result.y - trailing);
             }
         }
 
@@ -1808,6 +2192,7 @@ namespace PoEVietHoa
             private static void Postfix(UICapitularLabel __instance)
             {
                 FontManager.ApplyCapitularRule(__instance);
+                FontManager.ApplyCapitularIndent(__instance);
             }
         }
 
@@ -1817,6 +2202,16 @@ namespace PoEVietHoa
             private static void Postfix(UICapitularLabel __instance)
             {
                 FontManager.ApplyCapitularRule(__instance);
+                FontManager.ApplyCapitularIndent(__instance);
+            }
+        }
+
+        [HarmonyPatch(typeof(UICapitularLabel), "Update", new Type[0])]
+        private static class Patch_UICapitularLabel_Update
+        {
+            private static void Postfix(UICapitularLabel __instance)
+            {
+                FontManager.ApplyCapitularIndent(__instance);
             }
         }
     }
