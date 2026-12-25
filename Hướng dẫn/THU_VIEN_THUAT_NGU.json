@@ -6072,7 +6072,7 @@
       "ban_50": "Teir Evron",
       "ban_100": "Teir Evron",
       "category": "Địa danh Chương 3",
-      "note": "Đền thờ thiêng giữa Song Du nơi Người Nhìn Hồn diện kiến các vị Thần (giữ tên Glanfathan)."
+      "note": "Đền thờ thiêng giữa Song Du nơi Người Nhìn Hồn gặp mặt các vị Thần (giữ tên Glanfathan)."
     },
     {
       "en": "Blood Sands",
@@ -6706,7 +6706,7 @@
       "ban_50": "Nalpazca",
       "ban_100": "Nalpazca",
       "category": "Ngoại ngữ Eora (Ixamitl)",
-      "note": "Môn phái võ sư dùng thảo dược ảo giác của Zahua. Giữ nguyên!"
+      "note": "Dòng tu võ sư dùng thảo dược ảo giác của Zahua. Giữ nguyên!"
     },
     {
       "en": "Glamfellen",
@@ -8498,7 +8498,7 @@
       "friendly_male": "tôi – anh / cậu",
       "friendly_female": "tôi – cô",
       "neutral_male": "tôi – anh / Ngài",
-      "neutral_female": "tôi – cô / tiểu thư",
+      "neutral_female": "tôi – cô / quý cô",
       "hostile_male": "tôi / ta – ngươi",
       "hostile_female": "tôi / ta – ngươi",
       "watcher_reply": "Thân/Thường: tôi – anh / cậu / Aloth | Căng: tôi / ta – anh / ngươi",
@@ -8750,7 +8750,7 @@
       "friendly_male": "tôi – anh / Ngài",
       "friendly_female": "tôi – cô / Phu nhân",
       "neutral_male": "tôi – Ngài / anh",
-      "neutral_female": "tôi – tiểu thư / cô",
+      "neutral_female": "tôi – quý cô / cô",
       "hostile_male": "ta – ngươi",
       "hostile_female": "ta – ngươi",
       "watcher_reply": "tôi – anh / ông / Kolsc | Căng: ta – ngươi",
