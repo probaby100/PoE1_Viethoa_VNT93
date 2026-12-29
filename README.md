@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Phi%C3%AAn%20b%E1%BA%A3n-v3.10.0.90434.3-2ea44f?style=flat-square" alt="Phiên bản: v3.10.0.90434.3">
+  <img src="https://img.shields.io/badge/Phi%C3%AAn%20b%E1%BA%A3n-v3.10.0.90434.4-2ea44f?style=flat-square" alt="Phiên bản: v3.10.0.90434.4">
   <img src="https://img.shields.io/badge/T%C6%B0%C6%A1ng%20th%C3%ADch-v3.10.0%20%2B%20White%20March%20I%20%26%20II%20%2B%20TBM-0969da?style=flat-square" alt="Tương thích: v3.10.0 + White March I & II + TBM">
   <img src="https://img.shields.io/badge/%C4%90%E1%BB%99%20ph%E1%BB%A7-100%25%20%2856.476%20chu%E1%BB%97i%29-8250df?style=flat-square" alt="Độ phủ: 100% (56.476 chuỗi)">
   <img src="https://img.shields.io/badge/An%20to%C3%A0n-0%20.exe%20%E2%80%A2%20Kh%C3%B4ng%20s%E1%BB%ADa%20t%E1%BB%87p%20g%E1%BB%91c-1f883d?style=flat-square" alt="An toàn: 0 .exe • Không sửa tệp gốc">
@@ -24,7 +24,7 @@
 | :--- | :--- |
 | **Tựa game & DLC hỗ trợ** | ***Pillars of Eternity*** `v3.10.0` — **Base Game** + *The White March I & II* + *Deadfire Pack* + **Chế độ Đánh Theo Lượt (*Turn-Based Mode*)** |
 | **Độ phủ bản dịch** | **`56.476 / 56.476` chuỗi (`100%`)** — `55.472` `.stringtable` + `630` bia mộ *BackerMemorials* + `374` tiêu đề *Credits* |
-| **Chế độ & Xưng hô** | **`TIẾNG VIỆT 100`** • **`TIẾNG VIỆT 50`** • **`ENGLISH`** • **`6.101` cặp Nam/Nữ Watcher** (bảo toàn 100% lồng tiếng Anh) |
+| **Chế độ & Xưng hô** | **`TIẾNG VIỆT 100`** • **`TIẾNG VIỆT 50`** • **`ENGLISH`** • **`6.094` cặp Nam/Nữ Watcher** (bảo toàn 100% lồng tiếng Anh) |
 | **Phông chữ Tiếng Việt** | **`Espinosa Nova (Việt hóa)`** *(mặc định, có chữ hoa 2 màu `CapitularIV`)* & **`Be Vietnam Pro`** + **tự thêm phông `.ttf`/`.otf` & kéo cỡ chữ `0.70x–1.30x`** |
 | **Kiểm định chất lượng** | `0` lỗi / `0` cảnh báo • `0` trùng trên `152/152` mục Glossary & `159/159` Bách khoa • `0` đứt gãy xưng hô trên `46.665` nhánh thoại (cả 4 chế độ) |
 | **Cơ chế cài đặt** | UnityDoorstop v4.5.0 + Lib.Harmony • **0 tệp `.exe`** • 100% Offline • Không sửa bất kỳ tệp game gốc nào |
@@ -35,7 +35,7 @@
 
 - **3 chế độ ngôn ngữ chuyển đổi tức thì (không cần khởi động lại):**
   - **`TIẾNG VIỆT 100` (Mặc định):** Việt hóa trọn vẹn cốt truyện, hội thoại, Lớp nhân vật, Kỹ năng, Trang bị, Địa danh và Bách khoa Eora sang tiếng Việt hiện đại, tự nhiên.
-  - **`TIẾNG VIỆT 50`:** Việt hóa tự nhiên cốt truyện & hội thoại; giữ nguyên tên Lớp (*Class*), Kỹ năng (*Ability*), Hiệu ứng (*Affliction*), Trang bị (*Item*), Địa danh và cơ chế Đánh Theo Lượt bằng tiếng Anh (`15.449` mục phân tách riêng).
+  - **`TIẾNG VIỆT 50`:** Việt hóa tự nhiên cốt truyện & hội thoại; giữ nguyên tên Lớp (*Class*), Kỹ năng (*Ability*), Hiệu ứng (*Affliction*), Trang bị (*Item*), Địa danh và cơ chế Đánh Theo Lượt bằng tiếng Anh (`15.448` mục phân tách riêng).
   - **`ENGLISH`:** Nguyên bản tiếng Anh gốc (bấm **`F9`** để lật đối chiếu 2 chiều ngay lập tức).
 - **Bảo toàn 100% lồng tiếng Anh (kể cả Watcher Nữ):** Game giữ ngôn ngữ nền là `english` kết hợp vá dự phòng âm thanh `GameResources.GetDialogueAudio` để thoại Nữ tiếng Việt không bao giờ làm im tiếng lồng tiếng Anh.
 - **2 bộ phông chữ chuẩn bản địa + Tự thêm phông cá nhân:**
@@ -112,6 +112,7 @@ Vào thư mục chứa `PillarsOfEternity.exe` và xóa:
 <details open>
 <summary><b>📝 Nhật ký phiên bản (Changelog)</b></summary>
 
+- **`v3.10.0.90434.4 / v1.3.0` (29/12/2026):** Rà soát và chuẩn hóa xưng hô, vai vế thân tộc, ngôi 1/ngôi 2 số nhiều, phân nhánh giới tính và mạch đồ thị toàn diện theo bộ máy 16 ống kính (`1.434` đồ thị `.conversation` / `42.421` nút + `645` GUID `CharacterStats` + đối chiếu 4 gói ngôn ngữ gốc `DE`, `RU`, `KO`, `PL` qua phễu `O(1)` không tràn ngữ cảnh, `0` ký tự ngoại lai) ➔ **`139` bản vá chính xác trên `51` gói dữ liệu** (`84 CAO`, `53 TRUNG BÌNH`, `2 NHẸ`): triệt tiêu `100%` lỗi trộn đại từ nội dòng `tôi – ngươi` / `chúng tôi – ngươi` (`74` câu), chuẩn hóa `24` câu ngôi 2 số nhiều (`DE ihr/euch + RU вы`) và `15` câu ngôi 1 số nhiều loại trừ (`bọn ta / chúng tôi / chúng con`), sửa lỗi gọi sai giới tính nữ Hiệp sĩ Berath & thị kiến nhập hồn nữ trưởng làng Renengild, đồng bộ thứ bậc chị/em xuyên tệp (*Abrecan – Danna Doemenel*, *Grynde – Arda*, *Sîdha – Rîhenwn*, *Wymund* `"mợ"`), đồng bộ mật khẩu nghi lễ *Tu viện Trăng Rơi* (*Kaoto* `"Ta là Saman, Triều Dâng."`) và nâng cấp bộ phân tích ngoặc kép đa đoạn cho cổng QA mạch xưng hô 4 chế độ.
 - **`v3.10.0.90434.3 / v1.2.0` (26/12/2026):** Hậu kiểm xưng hô, ngôi 2 số ít/số nhiều, giới tính ngôi thứ 3 và đồng âm UI toàn game bằng bản tiếng Nga chính thức từ game gốc (`50.611` chuỗi đối chiếu) qua quy trình 2 tầng có tường lửa **0-Cyrillic** (`1.768` ứng viên mở rộng ➔ **`21` bản vá chính xác trên `18` shard**, đồng bộ `100%` `Bản 100` / `Bản 50` / `FemaleText`, `0` ký tự Cyrillic rò rỉ); sửa chuẩn xác các lỗi ngôi 2 số nhiều (Bellasege, Durance, sát thủ Hội Chìa Khóa Chì, Devil of Caroc, Matron Beregan, Terenat, Gafonercos), giới tính ngôi 3 (`Fangs Hunter` nữ), thiếu nhánh nữ (Hiravias), ngoại lệ lệch thanh ghi đơn lẻ (Iovara tại Đảo Chôn Cất, Lord Byrnwigar, Edér, Zahua, Angry Townsman, Robed Man) và từ đồng âm UI trò ném dao *Orlan's Head* (`nothing` ➔ `khoảng không`).
 - **`v1.1.0` (25/12/2026):** Dịch mới hoàn toàn `190/201` gói dữ liệu (`53.235` chuỗi, `94,3%` toàn game — toàn bộ phạm vi của `17/20` phiên dịch cũ từng chạm trần ngữ cảnh ở `v1.0.0`) theo kiến trúc 3 làn `O(1)` (`2.235` micro-batch độc lập, `0` lần nén ngữ cảnh, ngữ cảnh đỉnh chỉ `7,2%` trần); loại bỏ `100%` Hán-Việt cổ (`334 → 0`), `vị/viên` trước cấp bậc (`7 → 0`), chú thích tiếng Anh thừa trong ngoặc ở `Bản 100` (`14 → 0`), nâng số cặp xưng hô Nam/Nữ Watcher lên `6.103` cặp và đồng bộ lại từ điển JSON/Excel.
 - **`v1.0.0` (09/12/2026):** Phát hành bản Việt hóa `100%` (`56.476` chuỗi) hỗ trợ Base Game + *The White March I & II* + *Turn-Based Mode*, 2 bộ phông `Espinosa Nova (Việt hóa)` & `Be Vietnam Pro`, tinh chỉnh căn chỉnh chữ hoa đầu dòng `CapitularIV` và khoảng cách dòng.
